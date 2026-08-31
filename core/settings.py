@@ -41,7 +41,8 @@ DJANGO_APPS = [
 
 PROJECT_APPS = [
     'accounts',
-
+    'courses',
+    
 ]
 
 INSTALLED_APPS = DJANGO_APPS + PROJECT_APPS
