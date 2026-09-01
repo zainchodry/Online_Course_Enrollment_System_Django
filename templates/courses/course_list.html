@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Courses — LearnVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Explore Courses</h1>
+    <p>Discover expert-led courses and level up your skills</p>
+</div>
+
+{% if courses %}
+    <div class="course-grid">
+        {% for course in courses %}
+            <a href="{% url 'course_detail' course.slug %}" class="course-card" id="course-card-{{ course.id }}" style="text-decoration: none; color: inherit;">
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="course-card-thumb">
+                {% else %}
+                    <div class="course-card-thumb" style="display:flex; align-items:center; justify-content:center; font-size:2.5rem;">📚</div>
+                {% endif %}
+                <div class="course-card-body">
+                    {% if course.category %}
+                        <span class="course-card-category">{{ course.category.title }}</span>
+                    {% endif %}
+                    <h3 class="course-card-title">{{ course.title }}</h3>
+                    <p class="course-card-desc">{{ course.description|truncatewords:20 }}</p>
+                    <div class="course-card-footer">
+                        {% if course.price == 0 %}
+                            <span class="course-price free">Free</span>
+                        {% else %}
+                            <span class="course-price">${{ course.price }}</span>
+                        {% endif %}
+                        <span class="course-instructor">👤 {{ course.instructor.get_full_name|default:course.instructor.email }}</span>
+                    </div>
+                    {% if not course.is_published %}
+                        <span class="badge badge-draft mt-1" style="align-self: flex-start;">Draft</span>
+                    {% endif %}
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3>No courses available yet</h3>
+        <p>Check back soon for new courses!</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Login — LearnVault{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Sign in to continue your learning</p>
+
+        <form method="POST" id="login-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-2" id="login-submit">Sign In</button>
+        </form>
+
+        <div class="text-center mt-3" style="color: var(--text-muted); font-size: 0.9rem;">
+            <p><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+            <p class="mt-1">Don't have an account? <a href="{% url 'register' %}">Sign up</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -28,7 +28,7 @@ class ProfileUpdateForm(forms.ModelForm):
         }
 
 class LoginForm(AuthenticationForm):
-    email = forms.EmailField(widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}))
+    username = forms.EmailField(widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password'}))
 
 class ChangePasswordForm(PasswordChangeForm):
@@ -42,45 +42,3 @@ class ResetPasswordForm(PasswordResetForm):
 class SetNewPasswordForm(SetPasswordForm):
     new_password1 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'New Password'}))
     new_password2 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Confirm New Password'}))
-
-
-                
-
-
-
-
-
-
-
-
-
-                
-
-
-                
-                
-                
-                
-
-
-
-
-
-
-
-
-
-
-
-                
-
-
-
-
-
-
-                
-                
-                
-                
-                

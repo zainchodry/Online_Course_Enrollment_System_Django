@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} — LearnVault{% endblock %}
+
+{% block content %}
+<div class="course-hero">
+    <div class="course-hero-grid">
+        <div>
+            {% if course.category %}
+                <span class="course-card-category mb-1" style="display:inline-block;">{{ course.category.title }}</span>
+            {% endif %}
+            <h1>{{ course.title }}</h1>
+            <div class="course-meta">
+                <span class="meta-item">👤 {{ course.instructor.get_full_name|default:course.instructor.email }}</span>
+                <span class="meta-item">📅 {{ course.created_at|date:"M d, Y" }}</span>
+                <span class="meta-item">📦 {{ course.modules.count }} Module{{ course.modules.count|pluralize }}</span>
+                {% if not course.is_published %}
+                    <span class="badge badge-draft">Draft</span>
+                {% endif %}
+            </div>
+            <p style="color: var(--text-secondary); line-height: 1.7;">{{ course.description }}</p>
+
+            {% if user.is_authenticated and user == course.instructor or user.role == 'ADMIN' %}
+                <div class="d-flex gap-1 mt-3 flex-wrap">
+                    <a href="{% url 'course_update' course.slug %}" class="btn btn-secondary btn-sm" id="edit-course-btn">✏️ Edit Course</a>
+                    <a href="{% url 'module_create' course.slug %}" class="btn btn-secondary btn-sm" id="add-module-btn">📦 Add Module</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="course-sidebar">
+            {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" style="width:100%; border-radius: var(--radius-md); margin-bottom: 1rem;">
+            {% endif %}
+            {% if course.price == 0 %}
+                <div class="sidebar-price" style="-webkit-text-fill-color: var(--accent-emerald); background: none; color: var(--accent-emerald);">Free</div>
+            {% else %}
+                <div class="sidebar-price">${{ course.price }}</div>
+            {% endif %}
+
+            {% if user.is_authenticated and user.role == 'STUDENT' %}
+                <form method="POST" action="{% url 'course_enroll' course.slug %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="enroll-btn">Enroll Now</button>
+                </form>
+            {% elif not user.is_authenticated %}
+                <a href="{% url 'login' %}" class="btn btn-primary btn-block btn-lg">Login to Enroll</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Course Curriculum -->
+<div class="card mt-3">
+    <div class="card-header">
+        <h2>📋 Course Curriculum</h2>
+    </div>
+
+    {% if course.modules.all %}
+        <div class="module-list">
+            {% for module in course.modules.all %}
+                <div class="module-item">
+                    <div class="module-header">
+                        <span>{{ module.order }}. {{ module.title }}</span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">{{ module.lessons.count }} lesson{{ module.lessons.count|pluralize }}</span>
+                    </div>
+                    {% if module.lessons.all %}
+                        <div class="lesson-list">
+                            {% for lesson in module.lessons.all %}
+                                <div class="lesson-item">
+                                    <span>📝 {{ lesson.title }}</span>
+                                    <div class="d-flex gap-1 items-center">
+                                        {% if lesson.is_free_preview %}<span class="badge badge-free">Free Preview</span>{% endif %}
+                                        {% if lesson.video_url %}<span style="color: var(--text-muted); font-size: 0.8rem;">🎬</span>{% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if user.is_authenticated and user == course.instructor or user.role == 'ADMIN' %}
+                        <div style="padding: 0 1.25rem 1rem;">
+                            <a href="{% url 'lesson_create' course.slug module.id %}" class="btn btn-secondary btn-sm">+ Add Lesson</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state" style="padding: 2rem;">
+            <p>No modules added yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

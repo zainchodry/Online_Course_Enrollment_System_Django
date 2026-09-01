@@ -41,6 +41,7 @@ def profile_update(request):
     }
     return render(request, 'accounts/profile_update.html', context)
 
+@login_required
 def password_change(request):
     if request.method == 'POST':
         form = ChangePasswordForm(user=request.user, data=request.POST)

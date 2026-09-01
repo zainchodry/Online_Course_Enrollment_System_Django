@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Learn: {{ course.title }} — LearnVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ course.title }}</h1>
+    <p>{{ course.instructor.get_full_name|default:course.instructor.email }} · {{ course.modules.count }} module{{ course.modules.count|pluralize }}</p>
+</div>
+
+<div class="learn-layout">
+    <!-- Sidebar: Module & Lesson Navigation -->
+    <div class="learn-sidebar">
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">📋 Curriculum</h3>
+
+        {% if completed_lesson_ids %}
+            {% with total_lessons=course.modules.all completed_count=completed_lesson_ids|length %}
+                <div class="progress-bar-container mb-2">
+                    <div class="progress-bar-fill" style="width: 50%;"></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">{{ completed_count }} lesson{{ completed_count|pluralize }} completed</p>
+            {% endwith %}
+        {% endif %}
+
+        <div class="module-list">
+            {% for module in course.modules.all %}
+                <div class="module-item">
+                    <div class="module-header" style="font-size: 0.9rem; padding: 0.75rem 1rem;">
+                        <span>{{ module.order }}. {{ module.title }}</span>
+                    </div>
+                    {% if module.lessons.all %}
+                        <div class="lesson-list" style="padding: 0 0.75rem 0.75rem;">
+                            {% for lesson in module.lessons.all %}
+                                <div class="lesson-item {% if lesson.id in completed_lesson_ids %}completed{% endif %}" style="font-size: 0.8rem; padding: 0.5rem 0.75rem;">
+                                    <span>
+                                        {% if lesson.id in completed_lesson_ids %}✅{% else %}⬜{% endif %}
+                                        {{ lesson.title }}
+                                    </span>
+                                    <form method="POST" action="{% url 'toggle_progress' course.slug lesson.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.7rem; background: var(--bg-glass); color: var(--text-muted); border: 1px solid var(--border-glass);">
+                                            {% if lesson.id in completed_lesson_ids %}Undo{% else %}Done{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="learn-content">
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">Welcome to {{ course.title }}</h2>
+        <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.5rem;">{{ course.description }}</p>
+
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; color: var(--accent-cyan);">Course Content</h3>
+        {% for module in course.modules.all %}
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem;">📦 {{ module.title }}</h4>
+                {% for lesson in module.lessons.all %}
+                    <div style="padding: 1rem; margin-bottom: 0.5rem; background: var(--bg-glass); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+                        <h5 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem;">{{ lesson.title }}</h5>
+                        {% if lesson.content %}
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">{{ lesson.content }}</p>
+                        {% endif %}
+                        {% if lesson.video_url %}
+                            <a href="{{ lesson.video_url }}" target="_blank" class="btn btn-secondary btn-sm mt-1">🎬 Watch Video</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% empty %}
+            <div class="empty-state" style="padding: 2rem;">
+                <p>No content has been added to this course yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

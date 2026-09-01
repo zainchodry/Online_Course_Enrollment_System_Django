@@ -1,7 +1,7 @@
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from django.shortcuts import get_object_or_404
-from .models import Course, Module
+from .models import Course, Module, Lesson
 from .forms import CourseForm, ModuleForm, LessonForm
 from .mixins import InstructorRequiredMixin, CourseOwnerMixin
 
@@ -44,6 +44,24 @@ class ModuleCreateView(InstructorRequiredMixin, CreateView):
         course = get_object_or_404(Course, slug=self.kwargs.get('course_slug'))
         form.instance.course = course
         return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('course_detail', kwargs={'slug': self.kwargs.get('course_slug')})
+
+class LessonCreateView(InstructorRequiredMixin, CreateView):
+    model = Lesson
+    form_class = LessonForm
+    template_name = 'courses/lesson_form.html'
+
+    def form_valid(self, form):
+        module = get_object_or_404(Module, id=self.kwargs.get('module_id'), course__slug=self.kwargs.get('course_slug'))
+        form.instance.module = module
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['module'] = get_object_or_404(Module, id=self.kwargs.get('module_id'))
+        return context
 
     def get_success_url(self):
         return reverse_lazy('course_detail', kwargs={'slug': self.kwargs.get('course_slug')})

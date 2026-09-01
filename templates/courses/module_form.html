@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Add Module — LearnVault{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 520px;">
+        <h1>Add Module</h1>
+        <p class="subtitle">Add a new module to organize your course content</p>
+
+        <form method="POST" id="module-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="d-flex gap-1 mt-2">
+                <button type="submit" class="btn btn-primary btn-lg" id="module-submit">Add Module</button>
+                <a href="javascript:history.back()" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — LearnVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Profile</h1>
+    <p>Manage your personal information and account settings</p>
+</div>
+
+<div class="profile-card">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+        {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" alt="Avatar" class="profile-avatar">
+        {% else %}
+            <div class="profile-avatar-placeholder">
+                {{ user.first_name|first|default:"U" }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="profile-info">
+        <h1>{{ user.get_full_name|default:user.email }}</h1>
+        <p class="email">{{ user.email }}</p>
+        <span class="role-badge role-{{ user.role|lower }}">{{ user.get_role_display }}</span>
+
+        {% if user.profile.headline %}
+            <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 1rem;">{{ user.profile.headline }}</p>
+        {% endif %}
+
+        {% if user.profile.bio %}
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">{{ user.profile.bio }}</p>
+        {% endif %}
+
+        <dl class="profile-details">
+            {% if user.profile.phone_number %}
+                <div><dt>Phone</dt><dd>{{ user.profile.phone_number }}</dd></div>
+            {% endif %}
+            {% if user.profile.qualification %}
+                <div><dt>Qualification</dt><dd>{{ user.profile.qualification }}</dd></div>
+            {% endif %}
+            {% if user.profile.website_link %}
+                <div><dt>Website</dt><dd><a href="{{ user.profile.website_link }}" target="_blank">{{ user.profile.website_link }}</a></dd></div>
+            {% endif %}
+            <div><dt>Joined</dt><dd>{{ user.date_joined|date:"M d, Y" }}</dd></div>
+        </dl>
+
+        <div class="profile-actions">
+            <a href="{% url 'profile_update' %}" class="btn btn-primary" id="edit-profile-btn">Edit Profile</a>
+            <a href="{% url 'password_change' %}" class="btn btn-secondary" id="change-password-btn">Change Password</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

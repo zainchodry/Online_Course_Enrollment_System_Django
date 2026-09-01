@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses — LearnVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Enrolled Courses</h1>
+    <p>Continue learning from where you left off</p>
+</div>
+
+{% if enrollments %}
+    <div class="course-grid">
+        {% for enrollment in enrollments %}
+            <div class="course-card" id="enrollment-card-{{ enrollment.id }}">
+                {% if enrollment.course.thumbnail %}
+                    <img src="{{ enrollment.course.thumbnail.url }}" alt="{{ enrollment.course.title }}" class="course-card-thumb">
+                {% else %}
+                    <div class="course-card-thumb" style="display:flex; align-items:center; justify-content:center; font-size:2.5rem;">📚</div>
+                {% endif %}
+                <div class="course-card-body">
+                    {% if enrollment.course.category %}
+                        <span class="course-card-category">{{ enrollment.course.category.title }}</span>
+                    {% endif %}
+                    <h3 class="course-card-title">{{ enrollment.course.title }}</h3>
+                    <p class="course-card-desc">{{ enrollment.course.description|truncatewords:15 }}</p>
+
+                    <div style="margin-bottom: 0.75rem;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                            <span>Progress</span>
+                            <span>
+                                {% with total=enrollment.course.modules.all completed=enrollment.progress.filter.is_completed %}
+                                    {{ enrollment.progress.count }} lessons tracked
+                                {% endwith %}
+                            </span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="course-card-footer">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Enrolled {{ enrollment.enrolled_at|date:"M d, Y" }}</span>
+                        <a href="{% url 'course_learn' enrollment.course.slug %}" class="btn btn-primary btn-sm">Continue</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3>No enrollments yet</h3>
+        <p>Browse our courses and start learning today!</p>
+        <a href="{% url 'course_list' %}" class="btn btn-primary mt-3">Browse Courses</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Add Lesson — LearnVault{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 600px;">
+        <h1>Add Lesson</h1>
+        <p class="subtitle">Add a new lesson to <strong>{{ module.title }}</strong></p>
+
+        <form method="POST" id="lesson-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                        <div class="form-check">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                    {% else %}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    {% endif %}
+                    {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="d-flex gap-1 mt-2">
+                <button type="submit" class="btn btn-primary btn-lg" id="lesson-submit">Add Lesson</button>
+                <a href="javascript:history.back()" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
